@@ -37,6 +37,9 @@ npm install gulp-scale-images --save-dev
 
 You can pass additional format options to Sharp engine using `formatOptions` parameter. Docs can be found at [Sharp API](http://sharp.pixelplumbing.com/en/stable/api-output/).
 
+With Gulp 5, set `encoding: false` on `gulp.src` to read images as binary data.
+The default UTF-8 decoding can corrupt the bytes before Sharp receives them.
+
 An example, we're going to generate *two* smaller variants for each input file. We're going to use [`flat-map`](https://npmjs.com/package/flat-map) for this:
 
 ```js
@@ -52,10 +55,10 @@ const twoVariantsPerFile = (file, cb) => {
 	cb(null, [pngFile, jpegFile])
 }
 
-gulp.src('src/*.{jpeg,jpg,png,gif}')
+gulp.src('src/*.{jpeg,jpg,png,gif}', {encoding: false})
 .pipe(flatMap(twoVariantsPerFile))
 .pipe(scaleImages())
-.pipe(gulp.dest(…))
+.pipe(gulp.dest('dist'))
 ```
 
 *Note:* Unlike `sharp`, `gulp-scale-image` is *not* designed to process untrusted user input. For example, it turns off `sharp`'s [input pixel limit](https://github.com/lovell/sharp/issues/1381#issuecomment-423182487) altogether.
